@@ -199,7 +199,7 @@ export function StudioTopBar() {
           title="Import theme JSON"
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
         >
-          <Upload className="h-3.5 w-3.5 text-slate-500" />
+          <Download className="h-3.5 w-3.5 text-slate-500" />
           <span className="hidden sm:inline">Import</span>
         </button>
 
@@ -209,7 +209,7 @@ export function StudioTopBar() {
           title="Export theme JSON"
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
         >
-          <Download className="h-3.5 w-3.5 text-slate-500" />
+          <Upload className="h-3.5 w-3.5 text-slate-500" />
           <span className="hidden sm:inline">Export</span>
         </button>
 

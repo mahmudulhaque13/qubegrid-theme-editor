@@ -1,147 +1,232 @@
-import { DEFAULT_THEME, MAX_HISTORY_LIMIT } from "@/data/defaultTheme";
+"use client";
+
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
+import { THEME_STORAGE_KEY } from "@/data/defaultTheme";
+import { sanitizeThemeConfig } from "@/lib/validators";
+import { INITIAL_THEME_ENGINE_STATE, themeReducer } from "@/state/themeReducer";
 import {
+  EditorTabId,
   FeaturedProductsSettings,
   FooterSettings,
   GeneralSettings,
   HeaderSettings,
   HeroSettings,
+  PreviewMode,
   StorefrontSectionId,
   ThemeConfig,
 } from "@/types/theme";
 
-export interface ThemeEngineState {
-  past: ThemeConfig[];
-  present: ThemeConfig;
-  future: ThemeConfig[];
+interface ThemeCustomizerContextValue {
+  theme: ThemeConfig;
+  activeTab: EditorTabId;
+  setActiveTab: (tab: EditorTabId) => void;
+  previewMode: PreviewMode;
+  setPreviewMode: (mode: PreviewMode) => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  updateGeneral: (payload: Partial<GeneralSettings>) => void;
+  updateHeader: (payload: Partial<HeaderSettings>) => void;
+  updateHero: (payload: Partial<HeroSettings>) => void;
+  updateFeaturedProducts: (payload: Partial<FeaturedProductsSettings>) => void;
+  updateFooter: (payload: Partial<FooterSettings>) => void;
+  reorderSections: (order: StorefrontSectionId[]) => void;
+  undo: () => void;
+  redo: () => void;
+  resetTheme: () => void;
+  importTheme: (raw: unknown) => { success: boolean; error?: string };
 }
 
-export type ThemeAction =
-  | { type: "HYDRATE_THEME"; payload: ThemeConfig }
-  | { type: "UPDATE_GENERAL"; payload: Partial<GeneralSettings> }
-  | { type: "UPDATE_HEADER"; payload: Partial<HeaderSettings> }
-  | { type: "UPDATE_HERO"; payload: Partial<HeroSettings> }
-  | {
-      type: "UPDATE_FEATURED_PRODUCTS";
-      payload: Partial<FeaturedProductsSettings>;
+const ThemeCustomizerContext =
+  createContext<ThemeCustomizerContextValue | null>(null);
+
+export function ThemeCustomizerProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [state, dispatch] = useReducer(
+    themeReducer,
+    INITIAL_THEME_ENGINE_STATE,
+  );
+  const [activeTab, setActiveTab] = useState<EditorTabId>("general");
+  const [previewMode, setPreviewMode] = useState<PreviewMode>("desktop");
+  const skipInitialPersistRef = useRef(true);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+        const sanitized = sanitizeThemeConfig(parsed);
+        dispatch({ type: "HYDRATE_THEME", payload: sanitized });
+      }
+    } catch {
+      // Ignore storage read errors and keep default theme
     }
-  | { type: "UPDATE_FOOTER"; payload: Partial<FooterSettings> }
-  | { type: "REORDER_SECTIONS"; payload: StorefrontSectionId[] }
-  | { type: "UNDO" }
-  | { type: "REDO" }
-  | { type: "RESET_THEME" };
+  }, []);
 
-export const INITIAL_THEME_ENGINE_STATE: ThemeEngineState = {
-  past: [],
-  present: DEFAULT_THEME,
-  future: [],
-};
+  useEffect(() => {
+    if (skipInitialPersistRef.current) {
+      skipInitialPersistRef.current = false;
+      return;
+    }
 
-function commitChange(
-  state: ThemeEngineState,
-  nextPresent: ThemeConfig,
-): ThemeEngineState {
-  const nextPast = [...state.past, state.present].slice(-MAX_HISTORY_LIMIT);
+    try {
+      window.localStorage.setItem(
+        THEME_STORAGE_KEY,
+        JSON.stringify(state.present),
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [state.present]);
 
-  return {
-    past: nextPast,
-    present: nextPresent,
-    future: [],
-  };
+  const updateGeneral = useCallback((payload: Partial<GeneralSettings>) => {
+    dispatch({ type: "UPDATE_GENERAL", payload });
+  }, []);
+
+  const updateHeader = useCallback((payload: Partial<HeaderSettings>) => {
+    dispatch({ type: "UPDATE_HEADER", payload });
+  }, []);
+
+  const updateHero = useCallback((payload: Partial<HeroSettings>) => {
+    dispatch({ type: "UPDATE_HERO", payload });
+  }, []);
+
+  const updateFeaturedProducts = useCallback(
+    (payload: Partial<FeaturedProductsSettings>) => {
+      dispatch({ type: "UPDATE_FEATURED_PRODUCTS", payload });
+    },
+    [],
+  );
+
+  const updateFooter = useCallback((payload: Partial<FooterSettings>) => {
+    dispatch({ type: "UPDATE_FOOTER", payload });
+  }, []);
+
+  const reorderSections = useCallback((order: StorefrontSectionId[]) => {
+    dispatch({ type: "REORDER_SECTIONS", payload: order });
+  }, []);
+
+  const undo = useCallback(() => {
+    dispatch({ type: "UNDO" });
+  }, []);
+
+  const redo = useCallback(() => {
+    dispatch({ type: "REDO" });
+  }, []);
+
+  const resetTheme = useCallback(() => {
+    dispatch({ type: "RESET_THEME" });
+    try {
+      window.localStorage.removeItem(THEME_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const importTheme = useCallback(
+    (raw: unknown): { success: boolean; error?: string } => {
+      if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+        return { success: false, error: "Invalid JSON theme structure." };
+      }
+      const sanitized = sanitizeThemeConfig(raw);
+      dispatch({ type: "HYDRATE_THEME", payload: sanitized });
+      return { success: true };
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const isTypingTarget =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.isContentEditable;
+
+      if (isTypingTarget) return;
+
+      const isModifier = event.metaKey || event.ctrlKey;
+      if (!isModifier) return;
+
+      if (event.key.toLowerCase() === "z" && !event.shiftKey) {
+        event.preventDefault();
+        undo();
+      } else if (
+        event.key.toLowerCase() === "y" ||
+        (event.key.toLowerCase() === "z" && event.shiftKey)
+      ) {
+        event.preventDefault();
+        redo();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [undo, redo]);
+
+  const value = useMemo<ThemeCustomizerContextValue>(
+    () => ({
+      theme: state.present,
+      activeTab,
+      setActiveTab,
+      previewMode,
+      setPreviewMode,
+      canUndo: state.past.length > 0,
+      canRedo: state.future.length > 0,
+      updateGeneral,
+      updateHeader,
+      updateHero,
+      updateFeaturedProducts,
+      updateFooter,
+      reorderSections,
+      undo,
+      redo,
+      resetTheme,
+      importTheme,
+    }),
+    [
+      state.present,
+      state.past.length,
+      state.future.length,
+      activeTab,
+      previewMode,
+      updateGeneral,
+      updateHeader,
+      updateHero,
+      updateFeaturedProducts,
+      updateFooter,
+      reorderSections,
+      undo,
+      redo,
+      resetTheme,
+      importTheme,
+    ],
+  );
+
+  return (
+    <ThemeCustomizerContext.Provider value={value}>
+      {children}
+    </ThemeCustomizerContext.Provider>
+  );
 }
 
-export function themeReducer(
-  state: ThemeEngineState,
-  action: ThemeAction,
-): ThemeEngineState {
-  switch (action.type) {
-    case "HYDRATE_THEME":
-      return {
-        past: [],
-        present: action.payload,
-        future: [],
-      };
-
-    case "UPDATE_GENERAL":
-      return commitChange(state, {
-        ...state.present,
-        general: {
-          ...state.present.general,
-          ...action.payload,
-        },
-      });
-
-    case "UPDATE_HEADER":
-      return commitChange(state, {
-        ...state.present,
-        header: {
-          ...state.present.header,
-          ...action.payload,
-        },
-      });
-
-    case "UPDATE_HERO":
-      return commitChange(state, {
-        ...state.present,
-        hero: {
-          ...state.present.hero,
-          ...action.payload,
-        },
-      });
-
-    case "UPDATE_FEATURED_PRODUCTS":
-      return commitChange(state, {
-        ...state.present,
-        featuredProducts: {
-          ...state.present.featuredProducts,
-          ...action.payload,
-        },
-      });
-
-    case "UPDATE_FOOTER":
-      return commitChange(state, {
-        ...state.present,
-        footer: {
-          ...state.present.footer,
-          ...action.payload,
-        },
-      });
-
-    case "REORDER_SECTIONS":
-      return commitChange(state, {
-        ...state.present,
-        sectionOrder: action.payload,
-      });
-
-    case "UNDO": {
-      if (state.past.length === 0) return state;
-
-      const previous = state.past[state.past.length - 1];
-      const nextPast = state.past.slice(0, -1);
-
-      return {
-        past: nextPast,
-        present: previous,
-        future: [state.present, ...state.future],
-      };
-    }
-
-    case "REDO": {
-      if (state.future.length === 0) return state;
-
-      const [next, ...remainingFuture] = state.future;
-      const nextPast = [...state.past, state.present].slice(-MAX_HISTORY_LIMIT);
-
-      return {
-        past: nextPast,
-        present: next,
-        future: remainingFuture,
-      };
-    }
-
-    case "RESET_THEME":
-      return commitChange(state, DEFAULT_THEME);
-
-    default:
-      return state;
+export function useThemeCustomizer(): ThemeCustomizerContextValue {
+  const context = useContext(ThemeCustomizerContext);
+  if (!context) {
+    throw new Error(
+      "useThemeCustomizer must be used within a ThemeCustomizerProvider",
+    );
   }
+  return context;
 }

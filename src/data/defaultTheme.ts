@@ -24,7 +24,7 @@ export const SOCIAL_PLATFORM_OPTIONS: {
 
 export const DEFAULT_THEME: ThemeConfig = {
   general: {
-    storeName: "QubeGrid Studio",
+    storeName: "QubeGrid",
     primaryColor: "#4f46e5",
     secondaryColor: "#0f172a",
     fontFamily: "inter",
@@ -57,7 +57,7 @@ export const DEFAULT_THEME: ThemeConfig = {
   },
   footer: {
     description:
-      "QubeGrid Studio crafts timeless everyday essentials designed to elevate your workspace and home environment.",
+      "QubeGrid crafts timeless everyday essentials designed to elevate your workspace and home environment.",
     socialLinks: [
       {
         id: "soc-1",

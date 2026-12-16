@@ -68,7 +68,7 @@ export function StorefrontPreviewFrame() {
 
           <div className="mx-3 flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] text-slate-500">
             <Lock className="h-3 w-3 shrink-0 text-emerald-600" />
-            <span className="truncate">{storeSlug}.qubegrid.store</span>
+            <span className="truncate">{storeSlug}.shop</span>
           </div>
 
           <span className="shrink-0 rounded bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 uppercase">
