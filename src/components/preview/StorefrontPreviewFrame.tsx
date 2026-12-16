@@ -51,9 +51,9 @@ export function StorefrontPreviewFrame() {
   };
 
   return (
-    <div className="flex h-full w-full flex-col items-center overflow-y-auto bg-slate-100/90 p-4 sm:p-6">
+    <div className="h-full w-full overflow-y-auto bg-slate-100/90 p-4 sm:p-6">
       <div
-        className={`flex w-full flex-col overflow-hidden rounded-xl border border-slate-300/80 bg-white shadow-lg transition-all duration-300 ${
+        className={`mx-auto flex w-full flex-col overflow-hidden rounded-xl border border-slate-300/80 bg-white shadow-lg transition-all duration-300 ${
           isMobile
             ? "max-w-[390px] rounded-[28px] border-4 border-slate-800"
             : "max-w-6xl"
