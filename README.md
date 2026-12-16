@@ -1,19 +1,19 @@
 # QubeGrid Theme Editor
 
-A real-time, schema-driven e-commerce storefront theme customization studio built with **Next.js (App Router), React, TypeScript, and Tailwind CSS**.
+A real-time, schema-driven e-commerce storefront theme customization studio built with Next.js (App Router), React, TypeScript, and Tailwind CSS.
 
 QubeGrid Theme Editor allows merchants to customize their storefront's branding, typography, navigation, announcement bar, hero banner, featured products, and footer through an interactive editor with instant desktop and mobile previews.
 
 ## Live Demo
 
-[Open QubeGrid Theme Editor](https://qubegrid-theme-editor.vercel.app)
+- [Open QubeGrid Theme Editor](https://qubegrid-theme-editor-five.vercel.app/)
 
 ## Features
 
 - **Real-Time Storefront Preview:** Instantly preview theme changes across the Header, Hero Banner, Featured Products, and Footer without page reloads.
 - **Schema-Driven Customization Panel:** Five organized tabs — General, Header, Hero, Products, and Footer — generated from declarative field configurations.
 - **Drag-and-Drop Section Reordering:** Reorder storefront sections using `@dnd-kit`, including pointer and keyboard interactions.
-- **Desktop & Mobile Preview:** Switch between desktop and mobile storefront layouts to inspect responsive behavior.
+- **Desktop & Mobile Preview:** Switch between desktop and mobile storefront layouts to inspect responsive behavior, with automatic mobile preview defaults on smaller viewports.
 - **Undo / Redo:** Track theme editing history using a `past`, `present`, and `future` state structure, with a maximum history of 30 snapshots.
 - **Theme Persistence:** Automatically save theme configuration to `localStorage` so settings remain available after browser refreshes.
 - **Theme Import & Export:** Export and import theme configurations as JSON files with validation.
@@ -102,38 +102,37 @@ src/
 
 ### Installation
 
-1. **Clone the repository:**
+1. Clone the repository:
 
    ```bash
    git clone https://github.com/mahmudulhaque13/qubegrid-theme-editor.git
    ```
 
-2. **Navigate to the project directory:**
+2. Navigate to the project directory:
 
    ```bash
    cd qubegrid-theme-editor
    ```
 
-3. **Install dependencies:**
+3. Install dependencies:
 
    ```bash
    npm install
    ```
 
-4. **Start the development server:**
+4. Start the development server:
 
    ```bash
    npm run dev
    ```
 
-5. **Open the application:**
-
-   Visit [http://localhost:3000](http://localhost:3000) in your browser.
+5. Open the application:
+   Visit `http://localhost:3000` in your browser.
 
 ### Available Scripts
 
 | Command            | Description                            |
-| ------------------ | -------------------------------------- |
+| :----------------- | :------------------------------------- |
 | `npm run dev`      | Starts the Next.js development server. |
 | `npm run build`    | Creates an optimized production build. |
 | `npm run start`    | Starts the production server.          |
@@ -144,9 +143,7 @@ src/
 
 The application separates state management, form configuration, and storefront rendering into three main layers. This separation helps keep state transitions predictable, components reusable, and the customization experience maintainable.
 
-### 1. Centralized State Management
-
-**`ThemeCustomizerContext` and `themeReducer`**
+### 1. Centralized State Management (`ThemeCustomizerContext` and `themeReducer`)
 
 - Theme configuration is managed centrally using React Context and `useReducer`.
 - The reducer handles theme updates through predictable state transitions.
@@ -154,9 +151,7 @@ The application separates state management, form configuration, and storefront r
 - Theme updates preserve previous snapshots, limit history to 30 entries, and clear the `future` history when a new edit is made.
 - Immutable state updates help prevent unintended mutations.
 
-### 2. Persistence & Validation
-
-**`localStorage` and `validators.ts`**
+### 2. Persistence & Validation (`localStorage` and `validators.ts`)
 
 - Theme configuration is automatically synchronized with `localStorage`.
 - Theme data loaded from storage and imported JSON files is validated before being applied.
@@ -164,9 +159,7 @@ The application separates state management, form configuration, and storefront r
 - Uploaded images are validated separately according to supported file types and size limits.
 - Temporary interface states, such as the active editor tab and preview mode, remain separate from the persisted theme configuration.
 
-### 3. Schema-Driven Editor
-
-**`formSchemas.ts` and `FieldRenderer`**
+### 3. Schema-Driven Editor (`formSchemas.ts` and `FieldRenderer`)
 
 - Editor tabs and their fields are defined through declarative configuration objects in `EDITOR_TAB_SCHEMAS`.
 - `FieldRenderer` selects the appropriate form control based on the field type.
@@ -174,9 +167,7 @@ The application separates state management, form configuration, and storefront r
 - Specialized components handle more complex editing operations, including navigation links, social links, product selection, image uploads, and section ordering.
 - This approach reduces repetitive form markup and makes the editor easier to extend.
 
-### 4. Live Storefront Preview
-
-**`StorefrontPreviewFrame`**
+### 4. Live Storefront Preview (`StorefrontPreviewFrame`)
 
 - The preview consumes the current theme configuration from the centralized state.
 - Storefront sections are rendered using the configured section order.

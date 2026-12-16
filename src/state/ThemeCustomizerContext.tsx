@@ -62,6 +62,21 @@ export function ThemeCustomizerProvider({
   const skipInitialPersistRef = useRef(true);
 
   useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    const syncViewportMode = () => {
+      setPreviewMode(mediaQuery.matches ? "mobile" : "desktop");
+    };
+
+    const frameId = window.requestAnimationFrame(syncViewportMode);
+    mediaQuery.addEventListener("change", syncViewportMode);
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      mediaQuery.removeEventListener("change", syncViewportMode);
+    };
+  }, []);
+
+  useEffect(() => {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
       if (saved) {
